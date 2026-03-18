@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Género Narrativo · Juego</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0D0F1A; --s1:#151829; --s2:#1E2240; --s3:#252b50;
+  --bdr:#2A3058;
+  --acc:#4F8EF7; --acc2:#F7C948; --acc3:#5ECFA8; --acc4:#F76F8E;
+  --txt:#E8ECFF; --txt2:#8892BF;
+  --ok:#5ECFA8; --ko:#F76F8E;
+  --fh:'Syne',sans-serif; --fb:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:var(--fb);min-height:100vh;overflow-x:hidden}
+
+/* starfield */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.28) 0%,transparent 100%),
+    radial-gradient(1px 1px at 72% 9%,rgba(255,255,255,.22) 0%,transparent 100%),
+    radial-gradient(1px 1px at 38% 65%,rgba(255,255,255,.18) 0%,transparent 100%),
+    radial-gradient(1px 1px at 90% 48%,rgba(255,255,255,.24) 0%,transparent 100%),
+    radial-gradient(1px 1px at 25% 80%,rgba(255,255,255,.14) 0%,transparent 100%),
+    radial-gradient(1px 1px at 55% 35%,rgba(255,255,255,.2) 0%,transparent 100%),
+    radial-gradient(1px 1px at 82% 72%,rgba(255,255,255,.16) 0%,transparent 100%),
+    radial-gradient(2px 2px at 60% 22%,rgba(79,142,247,.4) 0%,transparent 100%),
+    radial-gradient(2px 2px at 28% 55%,rgba(94,207,168,.3) 0%,transparent 100%),
+    radial-gradient(2px 2px at 78% 85%,rgba(247,201,72,.22) 0%,transparent 100%)}
+
+.wrap{position:relative;z-index:1;max-width:840px;margin:0 auto;padding:2rem 1.25rem 5rem}
+
+/* ── HEADER ── */
+header{text-align:center;padding:2.5rem 0 1.5rem}
+.logo-tag{display:inline-block;background:linear-gradient(135deg,var(--acc),var(--acc3));color:#0D0F1A;font-family:var(--fh);font-size:.68rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:.3rem .95rem;border-radius:99px;margin-bottom:1rem}
+h1{font-family:var(--fh);font-size:clamp(1.9rem,6vw,3.1rem);font-weight:800;line-height:1.05;background:linear-gradient(135deg,var(--txt) 35%,var(--acc));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sub{color:var(--txt2);font-size:.93rem;margin-top:.5rem}
+
+/* ── SCORE BAR ── */
+.scorebar{display:flex;gap:.55rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.4rem}
+.chip{background:var(--s2);border:1px solid var(--bdr);border-radius:999px;padding:.38rem 1.05rem;font-family:var(--fh);font-size:.86rem;font-weight:700;display:flex;align-items:center;gap:.38rem;transition:.3s;cursor:default}
+.chip span{color:var(--acc2)}
+.chip.bump{animation:bump .4s ease}
+@keyframes bump{0%,100%{transform:scale(1)}50%{transform:scale(1.18);filter:brightness(1.3)}}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:.35rem;background:var(--s1);border:1px solid var(--bdr);padding:.32rem;border-radius:13px;margin-bottom:1.4rem;flex-wrap:wrap}
+.tab{flex:1;min-width:60px;padding:.58rem .4rem;border:none;border-radius:9px;background:transparent;color:var(--txt2);font-family:var(--fh);font-size:.78rem;font-weight:700;cursor:pointer;transition:all .22s;letter-spacing:.02em;text-align:center;white-space:nowrap}
+.tab.active{background:linear-gradient(135deg,var(--acc),#2C6FD1);color:#fff;box-shadow:0 4px 18px rgba(79,142,247,.38)}
+.tab:hover:not(.active){color:var(--txt);background:var(--s2)}
+
+/* ── PANELS ── */
+.panel{display:none;animation:fadeUp .32s ease}
+.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════════════════════════════════
+   FLASHCARDS (Teoría interactiva)
+══════════════════════════════════════ */
+.th-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.7rem}
+.th-header h2{font-family:var(--fh);font-size:1.08rem;font-weight:800}
+.th-header p{font-size:.79rem;color:var(--txt2);margin-top:.12rem}
+.th-nav{display:flex;align-items:center;gap:.5rem}
+.th-nav button{background:var(--s2);border:1px solid var(--bdr);border-radius:8px;color:var(--txt);font-size:.95rem;width:34px;height:34px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.th-nav button:hover{border-color:var(--acc);color:var(--acc)}
+.th-counter{font-family:var(--fh);font-size:.8rem;color:var(--txt2);min-width:48px;text-align:center}
+
+.topic-filter{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.topic-pill{padding:.26rem .78rem;border-radius:99px;font-size:.72rem;font-weight:600;border:1.5px solid var(--bdr);color:var(--txt2);cursor:pointer;transition:all .2s;background:transparent}
+.topic-pill.active{border-color:var(--acc);color:var(--acc);background:rgba(79,142,247,.1)}
+
+.progress-dots{display:flex;gap:.32rem;justify-content:center;flex-wrap:wrap;margin-bottom:1rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bdr);transition:all .28s;cursor:pointer}
+.dot.current{background:var(--acc);transform:scale(1.4)}
+.dot.known{background:var(--ok)}
+.dot.unknown{background:var(--ko)}
+
+.fc-scene{perspective:1200px;margin-bottom:1rem}
+.fc{position:relative;width:100%;min-height:210px;transform-style:preserve-3d;transition:transform .52s cubic-bezier(.4,0,.2,1);border-radius:20px;cursor:pointer}
+.fc.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;padding:2rem;border:1px solid var(--bdr);min-height:210px}
+.fc-front{background:var(--s1)}
+.fc-back{background:var(--s2);transform:rotateY(180deg);border-color:var(--acc)}
+.fc-tag{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--txt2);margin-bottom:.85rem;display:flex;align-items:center;gap:.45rem}
+.fc-tag-dot{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.fc-q{font-family:var(--fh);font-size:1.12rem;font-weight:700;line-height:1.4;color:var(--txt);margin-bottom:.75rem}
+.fc-hint{font-size:.78rem;color:var(--txt2);margin-top:auto}
+.fc-ans-label{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--acc3);margin-bottom:.6rem;display:flex;align-items:center;gap:.45rem}
+.fc-ans-dot{width:6px;height:6px;border-radius:50%;background:var(--acc3)}
+.fc-ans{font-size:.93rem;line-height:1.7;color:var(--txt)}
+.fc-ans strong{color:var(--acc2)}
+.fc-ans em{color:var(--acc3);font-style:normal;font-weight:600}
+
+.self-check{display:flex;gap:.55rem;margin-top:.85rem;flex-wrap:wrap}
+.chk{padding:.48rem 1.2rem;border-radius:99px;border:1.5px solid;font-family:var(--fb);font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s}
+.chk-ok{border-color:var(--ok);color:var(--ok);background:rgba(94,207,168,.08)}
+.chk-ok:hover{background:rgba(94,207,168,.2)}
+.chk-ko{border-color:var(--ko);color:var(--ko);background:rgba(247,111,142,.08)}
+.chk-ko:hover{background:rgba(247,111,142,.2)}
+
+/* ══════════════════════════════════════
+   PRÁCTICA
+══════════════════════════════════════ */
+.score-bar{display:flex;align-items:center;justify-content:space-between;background:var(--s1);border:1px solid var(--bdr);border-radius:12px;padding:.75rem 1.15rem;margin-bottom:1.4rem;font-size:.86rem;gap:.7rem;flex-wrap:wrap}
+.score-val{font-family:var(--fh);font-weight:800;font-size:1.28rem;color:var(--acc2)}
+.lives{letter-spacing:.12em;font-size:1rem}
+.prog-wrap{flex:1;min-width:100px}
+.prog-track{height:6px;background:var(--bdr);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc3));border-radius:99px;transition:width .45s ease}
+.prog-lbl{font-size:.7rem;color:var(--txt2);text-align:right;margin-top:.22rem}
+.info-lbl{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--txt2);margin-bottom:.12rem}
+
+.q-card{background:var(--s1);border:1px solid var(--bdr);border-radius:20px;padding:1.9rem;margin-bottom:1.1rem;position:relative;overflow:hidden}
+.q-card::before{content:'';position:absolute;top:-55px;right:-55px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(79,142,247,.1) 0%,transparent 70%);pointer-events:none}
+.q-badge{display:inline-flex;align-items:center;gap:.38rem;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--txt2);margin-bottom:.9rem}
+.q-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.q-text{font-family:var(--fh);font-size:clamp(.98rem,2.5vw,1.14rem);font-weight:700;line-height:1.45;margin-bottom:.5rem}
+.q-note{font-size:.79rem;color:var(--txt2);margin-bottom:1.3rem;font-style:italic}
+.underline-hint{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--acc2);font-weight:600;color:var(--acc2)}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.62rem}
+@media(max-width:480px){.opts{grid-template-columns:1fr}}
+.opt{background:var(--s2);border:1.5px solid var(--bdr);border-radius:12px;padding:.85rem 1.1rem;color:var(--txt);font-family:var(--fb);font-size:.9rem;cursor:pointer;text-align:left;transition:all .18s;display:flex;align-items:center;gap:.75rem}
+.opt-l{width:27px;height:27px;border-radius:8px;background:var(--s1);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:700;font-size:.82rem;flex-shrink:0;transition:all .18s}
+.opt:hover:not(:disabled){border-color:var(--acc);background:rgba(79,142,247,.09)}
+.opt:hover:not(:disabled) .opt-l{background:var(--acc);color:#fff;border-color:var(--acc)}
+.opt.correct{border-color:var(--ok);background:rgba(94,207,168,.13)}
+.opt.correct .opt-l{background:var(--ok);color:#0D0F1A;border-color:var(--ok)}
+.opt.wrong{border-color:var(--ko);background:rgba(247,111,142,.12)}
+.opt.wrong .opt-l{background:var(--ko);color:#fff;border-color:var(--ko)}
+.opt:disabled{cursor:default}
+
+.fb{border-radius:14px;padding:.95rem 1.25rem;margin-top:.9rem;font-size:.87rem;line-height:1.6;display:none;animation:fadeUp .22s ease}
+.fb.show{display:block}
+.fb.ok{background:rgba(94,207,168,.09);border:1px solid rgba(94,207,168,.28);color:var(--ok)}
+.fb.ko{background:rgba(247,111,142,.09);border:1px solid rgba(247,111,142,.28);color:var(--ko)}
+.fb strong{display:block;margin-bottom:.28rem;font-size:.93rem}
+
+.fill-inp{width:100%;padding:.88rem 1.15rem;background:var(--s2);border:1.5px solid var(--bdr);border-radius:12px;color:var(--txt);font-family:var(--fb);font-size:.98rem;outline:none;transition:border .2s}
+.fill-inp:focus{border-color:var(--acc)}
+.fill-inp.correct{border-color:var(--ok);background:rgba(94,207,168,.07)}
+.fill-inp.wrong{border-color:var(--ko);background:rgba(247,111,142,.07)}
+.btn-check{width:100%;padding:.88rem;background:var(--s2);border:1.5px solid var(--bdr);color:var(--txt);border-radius:12px;font-family:var(--fh);font-weight:700;font-size:.92rem;cursor:pointer;margin-top:.65rem;transition:all .2s}
+.btn-check:hover{border-color:var(--acc)}
+
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:.9rem}
+.match-col{display:flex;flex-direction:column;gap:.55rem}
+.mi{background:var(--s2);border:1.5px solid var(--bdr);border-radius:10px;padding:.72rem .95rem;cursor:pointer;font-size:.85rem;line-height:1.35;transition:all .18s;user-select:none;color:var(--txt)}
+.mi:hover:not(.matched):not(.disabled){border-color:var(--acc2)}
+.mi.selected{border-color:var(--acc2);background:rgba(247,201,72,.1)}
+.mi.matched{border-color:var(--ok);background:rgba(94,207,168,.1);color:var(--ok);cursor:default}
+.mi.err{border-color:var(--ko);background:rgba(247,111,142,.1);animation:shake .28s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.btn-next{display:none;margin:1.1rem auto 0;padding:.82rem 2.4rem;background:linear-gradient(135deg,var(--acc),#2C6FD1);border:none;border-radius:12px;color:#fff;font-family:var(--fh);font-size:.93rem;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.04em;box-shadow:0 6px 22px rgba(79,142,247,.33)}
+.btn-next.show{display:block;animation:fadeUp .28s ease}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(79,142,247,.44)}
+
+.comodin-bar{background:rgba(247,201,72,.1);border:1px solid rgba(247,201,72,.25);border-radius:12px;padding:.62rem .95rem;margin-bottom:.75rem;font-size:.86rem;display:none;align-items:center;gap:.48rem;color:var(--acc2);font-weight:600;cursor:pointer}
+.comodin-bar.show{display:flex}
+
+/* ── RESULT ── */
+.result-sc{text-align:center;padding:2.8rem 2rem;background:var(--s1);border:1px solid var(--bdr);border-radius:24px;display:none;animation:fadeUp .4s ease}
+.result-sc.show{display:block}
+.res-circle{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc3));display:flex;align-items:center;justify-content:center;margin:0 auto 1.1rem;font-size:1.9rem;box-shadow:0 0 55px rgba(79,142,247,.32)}
+.res-pct{font-family:var(--fh);font-size:3rem;font-weight:800;background:linear-gradient(135deg,var(--acc2),var(--acc3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.25rem}
+.res-title{font-family:var(--fh);font-size:1.35rem;font-weight:700;margin-bottom:.45rem}
+.res-msg{color:var(--txt2);font-size:.93rem;margin-bottom:1.8rem}
+.res-stars{font-size:1.9rem;margin:.4rem 0 .9rem}
+.btn-restart{padding:.88rem 2.6rem;background:linear-gradient(135deg,var(--acc2),#D4A020);border:none;border-radius:12px;color:#0D0F1A;font-family:var(--fh);font-size:.97rem;font-weight:800;cursor:pointer;letter-spacing:.05em;transition:all .2s;box-shadow:0 6px 22px rgba(247,201,72,.33);margin:.35rem}
+.btn-restart:hover{transform:translateY(-2px)}
+.btn-menu2{padding:.88rem 2rem;background:var(--s2);border:1.5px solid var(--bdr);color:var(--txt);border-radius:12px;font-family:var(--fh);font-weight:700;font-size:.92rem;cursor:pointer;margin:.35rem;transition:all .2s}
+.btn-menu2:hover{border-color:var(--acc)}
+
+/* ══════════════════════════════════════
+   SHOP
+══════════════════════════════════════ */
+.shop-sec-title{font-family:var(--fh);font-size:.84rem;color:var(--txt2);margin:1.1rem 0 .55rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:.7rem}
+.shop-item{background:var(--s1);border:1.5px solid var(--bdr);border-radius:16px;padding:1.15rem;text-align:center;cursor:pointer;transition:all .22s;position:relative}
+.shop-item:hover:not(.locked){border-color:var(--acc);transform:translateY(-3px);box-shadow:0 8px 24px rgba(79,142,247,.18)}
+.shop-item.owned{border-color:var(--ok);background:rgba(94,207,168,.05)}
+.shop-item.locked{opacity:.5;cursor:not-allowed}
+.shop-emoji{font-size:2.3rem;display:block;margin-bottom:.55rem}
+.shop-name{font-family:var(--fh);font-weight:700;font-size:.88rem;margin-bottom:.28rem}
+.shop-desc{font-size:.74rem;color:var(--txt2);margin-bottom:.75rem;line-height:1.32}
+.shop-price{display:inline-flex;align-items:center;gap:3px;background:rgba(247,201,72,.1);border:1px solid rgba(247,201,72,.25);border-radius:999px;padding:3px 10px;font-weight:700;font-size:.78rem;color:var(--acc2)}
+.shop-price.owned-lbl{background:rgba(94,207,168,.1);border-color:rgba(94,207,168,.25);color:var(--ok)}
+
+/* ══════════════════════════════════════
+   STATS
+══════════════════════════════════════ */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.1rem}
+@media(max-width:460px){.stats-grid{grid-template-columns:1fr}}
+.stat-card{background:var(--s1);border:1px solid var(--bdr);border-radius:16px;padding:1.3rem;text-align:center}
+.stat-big{font-family:var(--fh);font-size:1.95rem;font-weight:800;background:linear-gradient(135deg,var(--acc),var(--acc3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{color:var(--txt2);font-size:.78rem;margin-top:4px;text-transform:uppercase;letter-spacing:.4px;font-weight:500}
+.lvl-wrap{background:var(--s1);border:1px solid var(--bdr);border-radius:16px;padding:1.3rem;margin-bottom:.95rem}
+.lvl-head{display:flex;justify-content:space-between;font-family:var(--fh);font-weight:700;margin-bottom:.55rem}
+.lvl-bar{height:9px;background:var(--s2);border-radius:99px;overflow:hidden}
+.lvl-fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc3));border-radius:99px;transition:width .55s ease}
+
+/* ══════════════════════════════════════
+   PROFILE
+══════════════════════════════════════ */
+.prof-card{background:var(--s1);border:1px solid var(--bdr);border-radius:20px;padding:1.9rem;margin-bottom:1.1rem;text-align:center;position:relative;overflow:hidden}
+.prof-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(79,142,247,.06),transparent);pointer-events:none}
+.av-circle{width:78px;height:78px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc3));display:flex;align-items:center;justify-content:center;font-size:2.4rem;margin:0 auto .9rem;box-shadow:0 0 28px rgba(79,142,247,.28);border:3px solid rgba(79,142,247,.28)}
+.prof-name{font-family:var(--fh);font-size:1.55rem;font-weight:800;margin-bottom:.18rem}
+.prof-badge{display:inline-block;background:rgba(247,201,72,.15);border:1px solid rgba(247,201,72,.3);color:var(--acc2);border-radius:999px;padding:.28rem .95rem;font-family:var(--fh);font-weight:700;font-size:.82rem;margin-bottom:.45rem}
+.prof-mastery{font-size:.8rem;color:var(--txt2);margin-bottom:.9rem}
+.titles-grid{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.45rem;justify-content:center}
+.title-pill{background:var(--s2);border:1px solid var(--bdr);border-radius:999px;padding:.28rem .85rem;font-size:.78rem;font-weight:600;cursor:pointer;transition:.2s;font-family:var(--fh)}
+.title-pill:hover{border-color:var(--acc2);color:var(--acc2)}
+.title-pill.active{background:rgba(247,201,72,.15);border-color:var(--acc2);color:var(--acc2)}
+.mastery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:.7rem;margin-top:.7rem}
+.mastery-card{background:var(--s1);border:1.5px solid var(--bdr);border-radius:14px;padding:.95rem;text-align:center;transition:.22s}
+.mastery-card.unlocked{border-color:var(--ok);background:rgba(94,207,168,.05)}
+.mastery-emoji-big{font-size:1.95rem;display:block;margin-bottom:.38rem;filter:grayscale(1);opacity:.38;transition:.3s}
+.mastery-card.unlocked .mastery-emoji-big{filter:none;opacity:1}
+.mastery-name{font-family:var(--fh);font-size:.83rem;font-weight:700;margin-bottom:.18rem}
+.mastery-desc{font-size:.72rem;color:var(--txt2);line-height:1.3}
+.mastery-req{font-size:.7rem;color:var(--acc);margin-top:.38rem;font-weight:600}
+
+.ach-list{display:flex;flex-direction:column;gap:.55rem}
+.ach-item{background:var(--s1);border:1px solid var(--bdr);border-radius:12px;padding:.85rem 1.05rem;display:flex;align-items:center;gap:.85rem;transition:.22s}
+.ach-item.unlocked{border-color:var(--acc2);background:rgba(247,201,72,.04)}
+.ach-emoji{font-size:1.75rem;flex-shrink:0;filter:grayscale(1);opacity:.33;transition:.3s}
+.ach-item.unlocked .ach-emoji{filter:none;opacity:1}
+.ach-name{font-family:var(--fh);font-weight:700;font-size:.88rem;margin-bottom:.13rem}
+.ach-desc{font-size:.78rem;color:var(--txt2)}
+.ach-tag{display:inline-block;background:rgba(79,142,247,.15);border:1px solid rgba(79,142,247,.3);color:var(--acc);border-radius:999px;padding:1px 7px;font-size:.7rem;font-weight:700;margin-top:.28rem}
+
+/* ── THEORY MODAL ── */
+#thModal{position:fixed;inset:0;background:rgba(13,15,26,.88);z-index:9900;display:none;align-items:flex-start;justify-content:center;padding:1.5rem;overflow-y:auto}
+#thModal.show{display:flex}
+.th-inner{background:var(--s1);border:1px solid var(--bdr);border-radius:20px;max-width:780px;width:100%;margin:auto;overflow:hidden}
+.th-mhead{background:var(--s2);padding:1.15rem 1.45rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);position:sticky;top:0}
+.th-mhead h3{font-family:var(--fh);font-weight:700;font-size:1.05rem}
+.th-mbody{padding:1.45rem;max-height:75vh;overflow-y:auto}
+.th-card{background:var(--s2);border:1px solid var(--bdr);border-left:3px solid var(--acc);border-radius:14px;padding:1.15rem;margin-bottom:.75rem;cursor:pointer;transition:all .22s}
+.th-card:hover{transform:translateX(4px)}
+.th-card h4{font-family:var(--fh);font-size:.93rem;font-weight:700;margin-bottom:.28rem}
+.th-card p{font-size:.8rem;color:var(--txt2);line-height:1.38}
+.th-detail{display:none}
+.th-detail.show{display:block;animation:fadeUp .28s ease}
+/* content inside theory modal */
+.sec-t{margin-bottom:1.1rem}
+.sec-title-t{font-size:.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--acc);font-weight:700;margin-bottom:.55rem;padding-bottom:.38rem;border-bottom:1px solid var(--bdr)}
+.def-t{background:rgba(79,142,247,.07);border-left:3px solid var(--acc);padding:.75rem .95rem;margin-bottom:.75rem;font-size:.88rem;line-height:1.65;border-radius:0 8px 8px 0}
+.def-t strong{color:#7AAAF7}
+ul.clean-t{list-style:none;display:flex;flex-direction:column;gap:5px}
+ul.clean-t li{display:flex;gap:7px;font-size:.86rem;line-height:1.58;color:var(--txt2)}
+ul.clean-t li::before{content:'—';color:var(--acc);flex-shrink:0;font-weight:700}
+ul.clean-t li strong{color:var(--txt)}
+.kc-t{display:inline-block;background:rgba(79,142,247,.12);border:1px solid rgba(79,142,247,.25);padding:2px 7px;font-size:.76rem;font-weight:700;color:var(--acc);margin:2px;border-radius:6px}
+.summary-t{background:rgba(79,142,247,.05);border:1px solid rgba(79,142,247,.15);padding:11px 13px;margin-top:11px;border-radius:10px}
+.summary-label-t{font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--txt2);margin-bottom:3px;font-weight:700}
+.summary-t p{font-size:.86rem;font-style:italic;line-height:1.68;color:var(--txt2)}
+
+/* ── NAME SCREEN ── */
+#nameScreen{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:2rem}
+.name-box{background:var(--s1);border:1px solid var(--bdr);border-radius:24px;padding:3rem 2rem;max-width:430px;width:100%;text-align:center;box-shadow:0 0 80px rgba(79,142,247,.14)}
+.name-box h2{font-family:var(--fh);font-size:1.75rem;font-weight:800;background:linear-gradient(135deg,var(--acc),var(--acc3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.45rem}
+.name-box p{color:var(--txt2);font-size:.93rem;margin-bottom:1.4rem;line-height:1.5}
+.name-inp{width:100%;padding:.95rem 1.25rem;background:var(--s2);border:1.5px solid var(--bdr);border-radius:12px;color:var(--txt);font-family:var(--fh);font-size:1.08rem;font-weight:700;outline:none;transition:border .2s;text-align:center;margin-bottom:.95rem}
+.name-inp:focus{border-color:var(--acc)}
+.name-inp::placeholder{color:var(--txt2);font-weight:400}
+.btn-primary{padding:.9rem 2.4rem;background:linear-gradient(135deg,var(--acc),#2C6FD1);color:#fff;border:none;border-radius:12px;font-family:var(--fh);font-weight:700;font-size:.98rem;cursor:pointer;transition:all .2s;box-shadow:0 4px 20px rgba(79,142,247,.28)}
+.btn-primary:hover{transform:translateY(-2px)}
+
+/* ── LEVEL MODAL ── */
+#lvlModal{position:fixed;inset:0;background:rgba(13,15,26,.88);z-index:9990;display:none;align-items:center;justify-content:center;padding:1rem}
+#lvlModal.show{display:flex;animation:fadeUp .3s ease}
+.lvl-mbox{background:var(--s1);border:1px solid rgba(247,201,72,.3);border-radius:24px;padding:2.4rem 1.9rem;max-width:390px;width:100%;text-align:center;box-shadow:0 0 75px rgba(247,201,72,.18)}
+.lvl-mbox h2{font-family:var(--fh);font-size:1.95rem;font-weight:800;background:linear-gradient(135deg,var(--acc2),var(--acc3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.38rem}
+.lvl-new-title{background:rgba(247,201,72,.12);border:1px solid rgba(247,201,72,.3);border-radius:12px;padding:.95rem;margin:1rem 0;font-family:var(--fh);font-weight:700;color:var(--acc2);font-size:.98rem}
+
+/* ── BOOST INDICATORS ── */
+.boost-ind{position:fixed;border-radius:12px;padding:.48rem .88rem;font-family:var(--fh);font-weight:700;font-size:.8rem;z-index:5000;display:none;gap:.38rem;align-items:center}
+#xpInd{top:16px;right:16px;background:rgba(94,207,168,.15);border:1px solid rgba(94,207,168,.3);color:var(--ok)}
+#xpInd.show{display:flex}
+#coinsInd{top:58px;right:16px;background:rgba(247,201,72,.12);border:1px solid rgba(247,201,72,.3);color:var(--acc2)}
+#coinsInd.show{display:flex}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--s2);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:9px 20px;font-weight:600;font-size:.88rem;z-index:9999;transition:.38s;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+.floatpt{position:fixed;pointer-events:none;font-family:var(--fh);font-size:1.25rem;font-weight:800;color:var(--acc2);z-index:9998;animation:floatup 1.3s ease forwards}
+@keyframes floatup{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(1.3)}}
+.conf{position:fixed;pointer-events:none;z-index:9996;border-radius:2px;animation:conffall var(--d) linear forwards}
+@keyframes conffall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+<div class="boost-ind" id="xpInd">⚡ XP ×2 — <span id="xpTimer">60s</span></div>
+<div class="boost-ind" id="coinsInd">🪙 Monedas ×2 — <span id="coinsTimer">60s</span></div>
+
+<!-- NAME SCREEN -->
+<div id="nameScreen">
+  <div class="name-box">
+    <div style="font-size:3rem;margin-bottom:.5rem">📖</div>
+    <h2>¡Bienvenido!</h2>
+    <p>Elige tu nombre de aventurero literario.<br><strong style="color:var(--acc)">No podrás cambiarlo después.</strong></p>
+    <input class="name-inp" id="nameInp" placeholder="Tu nombre..." maxlength="20" autocomplete="off" onkeydown="if(event.key==='Enter')confirmName()">
+    <button class="btn-primary" style="width:100%" onclick="confirmName()">¡Empezar!</button>
+  </div>
+</div>
+
+<!-- LEVEL UP MODAL -->
+<div id="lvlModal">
+  <div class="lvl-mbox">
+    <div style="font-size:3.4rem;margin-bottom:.45rem">⭐</div>
+    <h2>¡Subiste de nivel!</h2>
+    <p style="color:var(--txt2);margin:.35rem 0 0">Ahora eres <strong style="color:var(--txt)">Nivel <span id="modLevel">2</span></strong></p>
+    <div class="lvl-new-title" id="modTitle" style="display:none"></div>
+    <button class="btn-primary" style="width:100%;margin-top:.95rem" onclick="closeLvlModal()">¡Genial!</button>
+  </div>
+</div>
+
+<!-- THEORY MODAL -->
+<div id="thModal">
+  <div class="th-inner">
+    <div class="th-mhead">
+      <h3>📚 Teoría del tema</h3>
+      <button style="background:none;border:1px solid var(--bdr);color:var(--txt2);padding:.28rem .78rem;border-radius:8px;cursor:pointer;font-family:var(--fb)" onclick="closeTheory()">✕ Cerrar</button>
+    </div>
+    <div class="th-mbody" id="thBody"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="wrap" id="mainWrap" style="display:none">
+  <header>
+    <div class="logo-tag">📖 Lengua y Literatura</div>
+    <h1>Género<br>Narrativo</h1>
+    <p class="sub">Estudia · Practica · Domina el tema</p>
+  </header>
+
+  <div class="scorebar">
+    <div class="chip" id="chipAv" style="cursor:pointer" onclick="switchTab('perfil')"><span id="hAv">📖</span></div>
+    <div class="chip" id="chipCoins">🪙 <span id="hCoins">0</span></div>
+    <div class="chip" id="chipStreak">🔥 <span id="hStreak">0</span></div>
+    <div class="chip" id="chipLevel">⭐ Nv.<span id="hLevel">1</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tab-teoria" onclick="switchTab('teoria')">📖 Teoría</button>
+    <button class="tab" id="tab-practica" onclick="switchTab('practica')">⚡ Práctica</button>
+    <button class="tab" id="tab-tienda" onclick="switchTab('tienda')">🛒 Tienda</button>
+    <button class="tab" id="tab-perfil" onclick="switchTab('perfil')">👤 Perfil</button>
+    <button class="tab" id="tab-stats" onclick="switchTab('stats')">📊 Stats</button>
+    <button class="tab" id="tab-ref" onclick="openTheory()">📚 Referencia</button>
+  </div>
+
+  <!-- ══ TEORÍA (flashcards) ══ -->
+  <div class="panel active" id="panel-teoria">
+    <div class="th-header">
+      <div><h2>Tarjetas de teoría</h2><p>Toca la tarjeta para ver la respuesta · Márcala como aprendida o para repasar</p></div>
+      <div class="th-nav">
+        <button onclick="prevCard()">←</button>
+        <span class="th-counter" id="thCounter">1 / 1</span>
+        <button onclick="nextCard()">→</button>
+      </div>
+    </div>
+    <div class="topic-filter" id="topicFilter"></div>
+    <div class="progress-dots" id="progDots"></div>
+    <div class="fc-scene">
+      <div class="fc" id="fc" onclick="flipCard()">
+        <div class="fc-face fc-front" id="fcFront"></div>
+        <div class="fc-face fc-back" id="fcBack"></div>
+      </div>
+    </div>
+    <div id="selfCheck" style="display:none">
+      <div class="self-check">
+        <button class="chk chk-ok" onclick="markCard(true)">✅ Lo sabía</button>
+        <button class="chk chk-ko" onclick="markCard(false)">🔁 Repasar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PRÁCTICA ══ -->
+  <div class="panel" id="panel-practica">
+    <!-- MENU -->
+    <div id="menuPanel">
+      <div class="mode-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="mode-card" style="background:var(--s1);border:1px solid var(--bdr);border-radius:18px;padding:1.55rem;cursor:pointer;transition:all .25s;position:relative;overflow:hidden" onclick="startMode('test')" onmouseover="this.style.borderColor='var(--acc)';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='var(--bdr)';this.style.transform=''">
+          <div style="font-size:2.1rem;margin-bottom:.65rem">🧠</div>
+          <div style="font-family:var(--fh);font-weight:700;font-size:1.05rem;margin-bottom:.28rem">Test</div>
+          <div style="color:var(--txt2);font-size:.85rem;line-height:1.4">Preguntas de opción múltiple sobre elementos y subgéneros narrativos.</div>
+        </div>
+        <div class="mode-card" style="background:var(--s1);border:1px solid var(--bdr);border-radius:18px;padding:1.55rem;cursor:pointer;transition:all .25s" onclick="startMode('fill')" onmouseover="this.style.borderColor='var(--acc)';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='var(--bdr)';this.style.transform=''">
+          <div style="font-size:2.1rem;margin-bottom:.65rem">✍️</div>
+          <div style="font-family:var(--fh);font-weight:700;font-size:1.05rem;margin-bottom:.28rem">Completa la frase</div>
+          <div style="color:var(--txt2);font-size:.85rem;line-height:1.4">Escribe el término que falta en definiciones clave.</div>
+        </div>
+        <div class="mode-card" style="background:var(--s1);border:1px solid var(--bdr);border-radius:18px;padding:1.55rem;cursor:pointer;transition:all .25s" onclick="startMode('match')" onmouseover="this.style.borderColor='var(--acc)';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='var(--bdr)';this.style.transform=''">
+          <div style="font-size:2.1rem;margin-bottom:.65rem">🔗</div>
+          <div style="font-family:var(--fh);font-weight:700;font-size:1.05rem;margin-bottom:.28rem">Empareja</div>
+          <div style="color:var(--txt2);font-size:.85rem;line-height:1.4">Une conceptos narrativos con su definición correcta.</div>
+        </div>
+        <div class="mode-card" style="background:var(--s1);border:1px solid var(--bdr);border-radius:18px;padding:1.55rem;cursor:pointer;transition:all .25s" onclick="startMode('true')" onmouseover="this.style.borderColor='var(--acc)';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='var(--bdr)';this.style.transform=''">
+          <div style="font-size:2.1rem;margin-bottom:.65rem">⚡</div>
+          <div style="font-family:var(--fh);font-weight:700;font-size:1.05rem;margin-bottom:.28rem">Verdadero o Falso</div>
+          <div style="color:var(--txt2);font-size:.85rem;line-height:1.4">Decide si cada afirmación sobre el género narrativo es correcta.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME -->
+    <div id="gamePanel" style="display:none">
+      <div class="score-bar">
+        <div><div class="info-lbl">Puntos</div><div class="score-val" id="scoreDisp">0</div></div>
+        <div class="prog-wrap">
+          <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+          <div class="prog-lbl" id="progLbl">Pregunta 1 / 10</div>
+        </div>
+        <div><div class="info-lbl">Vidas</div><div class="lives" id="livesDisp">❤️❤️❤️</div></div>
+      </div>
+      <div class="comodin-bar" id="comodinBar">
+        🛡️ Tienes <span id="comodinCount">1</span> escudo · toca para activarlo y proteger tu racha
+      </div>
+      <div id="qArea"></div>
+      <button class="btn-next" id="btnNext" onclick="nextQ()">Siguiente →</button>
+    </div>
+
+    <!-- RESULT -->
+    <div class="result-sc" id="resultPanel">
+      <div class="res-circle" id="resEmoji">🎉</div>
+      <div class="res-stars" id="resStars">⭐⭐⭐</div>
+      <div class="res-pct" id="resPct">100%</div>
+      <div class="res-title" id="resTitle">¡Excelente!</div>
+      <div class="res-msg" id="resMsg"></div>
+      <button class="btn-restart" onclick="restartMode()">🔄 Repetir modo</button>
+      <button class="btn-menu2" onclick="goMenu()">← Menú</button>
+    </div>
+  </div>
+
+  <!-- ══ TIENDA ══ -->
+  <div class="panel" id="panel-tienda">
+    <div class="shop-sec-title">🛡️ Comodines de racha</div>
+    <div class="shop-grid" id="shopStreak"></div>
+    <div class="shop-sec-title">⚡ Power-ups</div>
+    <div class="shop-grid" id="shopPower"></div>
+    <div class="shop-sec-title">🎭 Avatares</div>
+    <div class="shop-grid" id="shopEmoji"></div>
+  </div>
+
+  <!-- ══ PERFIL ══ -->
+  <div class="panel" id="panel-perfil">
+    <div class="prof-card">
+      <div class="av-circle" id="profAv">📖</div>
+      <div class="prof-name" id="profName">Aventurero</div>
+      <div class="prof-badge" id="profTitle">Novato</div>
+      <div class="prof-mastery" id="profMastery">Sin maestrías aún</div>
+      <div class="titles-grid" id="titlesGrid"></div>
+    </div>
+    <div style="font-family:var(--fh);font-size:.78rem;text-transform:uppercase;letter-spacing:.8px;color:var(--txt2);margin-bottom:.7rem">Maestrías</div>
+    <div class="mastery-grid" id="mastGrid"></div>
+    <div style="font-family:var(--fh);font-size:.78rem;text-transform:uppercase;letter-spacing:.8px;color:var(--txt2);margin:1.1rem 0 .7rem">Logros</div>
+    <div class="ach-list" id="achList"></div>
+  </div>
+
+  <!-- ══ STATS ══ -->
+  <div class="panel" id="panel-stats">
+    <div class="lvl-wrap">
+      <div class="lvl-head"><span id="sLvlLbl">Nivel 1</span><span id="sXP" style="color:var(--txt2)">0 / 100 XP</span></div>
+      <div class="lvl-bar"><div class="lvl-fill" id="sLvlFill" style="width:0%"></div></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-big" id="stCorrect">0</div><div class="stat-label">Aciertos totales</div></div>
+      <div class="stat-card"><div class="stat-big" id="stAnswered">0</div><div class="stat-label">Preguntas respondidas</div></div>
+      <div class="stat-card"><div class="stat-big" id="stStreak">0</div><div class="stat-label">Mejor racha</div></div>
+      <div class="stat-card"><div class="stat-big" id="stCoins">0</div><div class="stat-label">Monedas ganadas</div></div>
+      <div class="stat-card"><div class="stat-big" id="stAcc">0%</div><div class="stat-label">Precisión</div></div>
+      <div class="stat-card"><div class="stat-big" id="stTests">0</div><div class="stat-label">Rondas completadas</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// FLASHCARDS DATA
+// ══════════════════════════════════════════════════════
+const FLASHCARDS = [
+  // Elementos de la narración
+  {topic:'Elementos',q:'¿Cuáles son los cinco elementos de la narración?',a:'<strong>Acción</strong> (hechos que suceden), <strong>Espacio</strong> (lugar), <strong>Tiempo</strong> (momento), <strong>Narrador</strong> (voz que cuenta) y <strong>Personajes</strong> (seres que protagonizan).'},
+  {topic:'Elementos',q:'¿Qué es la acción en una narración?',a:'El conjunto de <em>hechos que suceden en la historia</em>. Forman la trama del relato y pueden tener mayor o menor complejidad según el género.'},
+  {topic:'Elementos',q:'¿Qué es el espacio narrativo?',a:'El <em>lugar o lugares</em> donde transcurre la historia. Puede ser real o imaginario, exterior o interior, y contribuye a crear la atmósfera del relato.'},
+  {topic:'Elementos',q:'¿Qué es el tiempo narrativo?',a:'El <em>momento en que se sitúa la acción</em>: época histórica, estación del año… y también el tiempo interno del relato (orden de los acontecimientos, saltos temporales).'},
+  {topic:'Elementos',q:'¿Qué es el narrador? ¿Se confunde con el autor?',a:'El <strong>narrador</strong> es la <em>voz que cuenta la historia</em> dentro del texto. <strong>No</strong> es lo mismo que el autor, que es la persona real que escribió la obra.'},
+  {topic:'Elementos',q:'¿Cómo se clasifican los personajes de una narración?',a:'En <strong>principales</strong> (protagonista y antagonista) y <strong>secundarios</strong>. Son los <em>seres que protagonizan o participan en los hechos</em> narrados.'},
+  // Subgéneros — mito / leyenda / epopeya
+  {topic:'Subgéneros',q:'¿Qué es el mito? ¿Quiénes son sus personajes y en qué época se sitúa?',a:'Relato protagonizado por <strong>dioses y héroes</strong> que narra <em>intervenciones divinas para explicar enigmas de la humanidad</em>. Se sitúa en los <strong>tiempos originarios</strong>. Se conoció originalmente por transmisión oral.'},
+  {topic:'Subgéneros',q:'¿Qué es la leyenda? ¿En qué época puede situarse?',a:'Relato protagonizado por <strong>personas comunes</strong>, a veces héroes o seres sobrenaturales, que cuenta <em>sucesos misteriosos que parten de algún dato real</em>. Puede situarse en <strong>cualquier época</strong>.'},
+  {topic:'Subgéneros',q:'¿Qué es la epopeya? ¿Qué narra y en qué época se sitúa?',a:'Relato protagonizado por <strong>héroes y, a veces, seres sobrenaturales y fantásticos</strong>, que narra <em>grandes hazañas</em>. Se sitúa en la <strong>Edad Antigua y Media</strong> (héroes tradicionales) o en la actualidad (superhéroes).'},
+  {topic:'Subgéneros',q:'¿Cómo se conocieron originalmente el mito, la leyenda y la epopeya?',a:'Originalmente por <em>transmisión oral</em>; después, por <em>transmisión escrita y audiovisual</em>. Los tres comparten este mismo origen.'},
+  // Subgéneros — cuento, microrrelato, fábula, novela
+  {topic:'Subgéneros',q:'¿Qué es el cuento? ¿Cuáles son sus rasgos básicos?',a:'Relato imaginario de <strong>breve extensión</strong>, con pocas descripciones de espacio y tiempo, y con personajes definidos por <em>un rasgo muy marcado de personalidad</em>.'},
+  {topic:'Subgéneros',q:'¿En qué se diferencia el cuento popular del cuento literario?',a:'El <strong>cuento popular</strong> es <em>anónimo</em> y se transmitió oralmente antes de ponerse por escrito. El <strong>cuento literario</strong> tiene <em>autor conocido</em>, es escrito y busca sorprender con <em>finales inesperados o sucesos extraños</em>.'},
+  {topic:'Subgéneros',q:'¿Qué es el microrrelato o microcuento?',a:'Relato de <strong>brevísima extensión</strong> en el que <em>los elementos de la narración se reducen al mínimo</em>. Es el subgénero narrativo más breve.'},
+  {topic:'Subgéneros',q:'¿Qué es la fábula? ¿Qué forma suele tener y qué intenta transmitir?',a:'Relato imaginario, normalmente escrito en <strong>verso</strong>, protagonizado con frecuencia por <em>animales</em>, que intenta transmitir una <strong>enseñanza</strong> o moraleja.'},
+  {topic:'Subgéneros',q:'¿En qué se diferencia la novela del cuento?',a:'La <strong>novela</strong> tiene <em>mayor extensión</em> que el cuento, ofrece información detallada sobre espacio y tiempo, y presenta personajes con <em>psicología más compleja</em>.'},
+  {topic:'Subgéneros',q:'¿Qué tienen en común mito, leyenda y epopeya respecto al género narrativo?',a:'Los tres son subgéneros narrativos que relatan hechos imaginarios (o basados en algo real, como la leyenda) y que se conocieron <em>originalmente por transmisión oral</em>, aunque después se fijaron por escrito y audiovisualmente.'},
+];
+
+// ══════════════════════════════════════════════════════
+// QUIZ DATA
+// ══════════════════════════════════════════════════════
+const TEST_QS = [
+  {q:"¿Cuál de estos es un elemento de la narración?",opts:["Rima","Narrador","Estrofa","Métrica"],a:1,exp:"El narrador es la voz que cuenta la historia, uno de los cinco elementos fundamentales de toda narración.",area:'elementos'},
+  {q:"¿Qué elemento hace referencia al lugar donde ocurren los hechos?",opts:["Tiempo","Acción","Narrador","Espacio"],a:3,exp:"El espacio es el lugar o los lugares donde transcurre la historia.",area:'elementos'},
+  {q:"¿Qué es el género narrativo?",opts:["Obras que expresan sentimientos del autor","Obras destinadas a representarse en escena","Obras que relatan hechos imaginarios","Obras escritas solo en verso"],a:2,exp:"El género narrativo está constituido por aquellas obras literarias que relatan hechos imaginarios.",area:'subgeneros'},
+  {q:"¿Cuál es la característica principal del cuento popular?",opts:["Es de autor conocido","Está escrito en verso","Tiene finales sorprendentes","Se transmitió oralmente antes de ponerse por escrito"],a:3,exp:"El cuento popular es anónimo y de origen tradicional; se transmitió oralmente de generación en generación.",area:'subgeneros'},
+  {q:"¿Qué subgénero narrativo intenta transmitir una enseñanza y suele tener animales como protagonistas?",opts:["Novela","Leyenda","Fábula","Epopeya"],a:2,exp:"La fábula es un relato imaginario, normalmente en verso, protagonizado frecuentemente por animales, que intenta transmitir una enseñanza.",area:'subgeneros'},
+  {q:"¿En qué se diferencia la novela del cuento?",opts:["La novela no tiene narrador","La novela está siempre en verso","La novela tiene mayor extensión y personajes de psicología más compleja","El cuento tiene más personajes que la novela"],a:2,exp:"La novela es de mayor extensión que el cuento y ofrece información detallada sobre espacio, tiempo y personajes con psicología más compleja.",area:'subgeneros'},
+  {q:"¿Qué subgénero narra intervenciones de dioses y héroes para explicar enigmas de la humanidad?",opts:["Leyenda","Epopeya","Fábula","Mito"],a:3,exp:"El mito es protagonizado por dioses y héroes y narra intervenciones divinas para explicar incógnitas de la humanidad; se sitúa en los tiempos originarios.",area:'subgeneros'},
+  {q:"¿Cuál es la diferencia principal entre mito y leyenda?",opts:["El mito está en verso y la leyenda en prosa","La leyenda parte de algún dato o elemento real; el mito narra hechos divinos originarios","El mito tiene personajes reales y la leyenda no","La leyenda solo ocurre en la Edad Antigua"],a:1,exp:"La leyenda cuenta sucesos misteriosos que parten de algún dato o elemento real, mientras que el mito narra hechos divinos en los tiempos originarios.",area:'subgeneros'},
+  {q:"¿Qué es el microrrelato?",opts:["Un relato extenso con muchos personajes","Un relato en verso con moraleja","Una narración protagonizada por dioses","Un relato de brevísima extensión con elementos narrativos reducidos al mínimo"],a:3,exp:"El microrrelato es un relato de brevísima extensión en el que todos los elementos de la narración se reducen al mínimo.",area:'subgeneros'},
+  {q:"¿En qué época se sitúa el mito?",opts:["Cualquier época","La Edad Media únicamente","El siglo XX","Los tiempos originarios de la humanidad"],a:3,exp:"El mito se sitúa siempre en los tiempos originarios de la humanidad.",area:'subgeneros'},
+  {q:"¿Qué elemento de la narración es 'la voz que cuenta la historia'?",opts:["Personaje","Espacio","Narrador","Tiempo"],a:2,exp:"El narrador es la voz encargada de contar la historia dentro del texto. No debe confundirse con el autor.",area:'elementos'},
+  {q:"¿Qué tipo de personajes protagonizan la epopeya?",opts:["Solo animales","Solo dioses","Personas comunes sin rasgos heroicos","Héroes y a veces seres sobrenaturales y fantásticos"],a:3,exp:"La epopeya está protagonizada por héroes y, a veces, por seres sobrenaturales y fantásticos.",area:'subgeneros'},
+  {q:"¿Cómo se conocieron originalmente mito, leyenda y epopeya?",opts:["Por transmisión escrita en primer lugar","Solo por transmisión audiovisual","Fueron inventados en la Edad Moderna","Originalmente por transmisión oral; después por escrito y audiovisual"],a:3,exp:"Los tres subgéneros se conocieron originalmente por transmisión oral; después por transmisión escrita y audiovisual.",area:'subgeneros'},
+  {q:"¿Qué elemento narrativo hace referencia a los hechos que suceden en la historia?",opts:["Espacio","Narrador","Tiempo","Acción"],a:3,exp:"La acción es el conjunto de hechos o sucesos que se narran y forman la trama del relato.",area:'elementos'},
+  {q:"¿Cuál de los siguientes subgéneros NO se conoció originalmente por transmisión oral?",opts:["Mito","Leyenda","Epopeya","Cuento literario"],a:3,exp:"El cuento literario es de autor conocido y de transmisión mayoritariamente escrita desde su origen, a diferencia del mito, la leyenda y la epopeya.",area:'subgeneros'},
+];
+
+const FILL_QS = [
+  {q:"El ___ es la voz que cuenta la historia en un texto narrativo.",a:"narrador",area:'elementos'},
+  {q:"El género narrativo está constituido por obras literarias que relatan hechos ___.",a:"imaginarios",alt:["imaginarias"],area:'subgeneros'},
+  {q:"La ___ es un relato imaginario, normalmente en verso, protagonizado por animales, que transmite una enseñanza.",a:"fábula",alt:["fabula"],area:'subgeneros'},
+  {q:"El ___ es un relato de brevísima extensión en el que los elementos narrativos se reducen al mínimo.",a:"microrrelato",alt:["microcuento"],area:'subgeneros'},
+  {q:"El cuento ___ es anónimo y se transmitió oralmente antes de ponerse por escrito.",a:"popular",area:'subgeneros'},
+  {q:"El ___ narra intervenciones de dioses y héroes para explicar enigmas de la humanidad, y se sitúa en los tiempos originarios.",a:"mito",area:'subgeneros'},
+  {q:"La ___ está protagonizada por héroes y narra grandes hazañas; puede situarse en la Edad Antigua, Media o actualidad.",a:"epopeya",area:'subgeneros'},
+  {q:"El ___ es el lugar en el que ocurren los hechos de una narración.",a:"espacio",area:'elementos'},
+  {q:"Los ___ son los seres que protagonizan los hechos en una obra narrativa.",a:"personajes",area:'elementos'},
+  {q:"La ___ cuenta sucesos misteriosos que parten de algún dato o elemento real y puede situarse en cualquier época.",a:"leyenda",area:'subgeneros'},
+  {q:"La ___ es una narración escrita, de mayor extensión que el cuento, con personajes de psicología más compleja.",a:"novela",area:'subgeneros'},
+  {q:"El ___ es el momento en el que sucede la acción de una narración.",a:"tiempo",area:'elementos'},
+  {q:"El cuento ___ tiene autor conocido, es de transmisión mayoritariamente escrita y busca sorprender con finales inesperados.",a:"literario",area:'subgeneros'},
+  {q:"La ___ es el conjunto de hechos que suceden en la historia y forma la trama del relato.",a:"acción",alt:["accion"],area:'elementos'},
+];
+
+const MATCH_SETS = [
+  {title:"Elementos de la narración",area:'elementos',pairs:[
+    {term:"Acción",def:"Hechos que suceden en la historia"},
+    {term:"Espacio",def:"Lugar en el que ocurren los hechos"},
+    {term:"Tiempo",def:"Momento en el que sucede la acción"},
+    {term:"Narrador",def:"Voz que cuenta la historia"},
+    {term:"Personajes",def:"Seres que protagonizan los hechos"},
+  ]},
+  {title:"Subgéneros narrativos — origen oral",area:'subgeneros',pairs:[
+    {term:"Mito",def:"Dioses y héroes explican enigmas originarios de la humanidad"},
+    {term:"Leyenda",def:"Sucesos misteriosos que parten de algún dato real"},
+    {term:"Epopeya",def:"Grandes hazañas de héroes y seres fantásticos"},
+    {term:"Cuento popular",def:"Anónimo; transmitido oralmente antes de ponerse por escrito"},
+    {term:"Cuento literario",def:"Autor conocido; escrito; final sorprendente o inesperado"},
+  ]},
+  {title:"Subgéneros narrativos — forma y extensión",area:'subgeneros',pairs:[
+    {term:"Microrrelato",def:"Brevísima extensión; elementos narrativos al mínimo"},
+    {term:"Fábula",def:"Normalmente en verso; animales protagonistas; enseñanza"},
+    {term:"Novela",def:"Mayor extensión; personajes de psicología compleja"},
+    {term:"Mito",def:"Se sitúa en los tiempos originarios de la humanidad"},
+    {term:"Leyenda",def:"Puede situarse en cualquier época"},
+  ]},
+];
+
+const TF_QS = [
+  {q:"El narrador y el autor de una obra narrativa son siempre la misma persona.",a:false,exp:"Falso. El narrador es la voz dentro del texto; el autor es la persona real que lo escribió. Son conceptos distintos.",area:'elementos'},
+  {q:"El cuento popular es anónimo y se transmitió oralmente antes de ponerse por escrito.",a:true,exp:"Correcto. El cuento popular es de origen anónimo y tradicional; se transmitió de generación en generación oralmente antes de ser puesto por escrito.",area:'subgeneros'},
+  {q:"La fábula suele estar protagonizada por animales e intenta transmitir una enseñanza.",a:true,exp:"Correcto. La fábula es un relato imaginario, normalmente en verso, protagonizado frecuentemente por animales, con una intención didáctica o moral.",area:'subgeneros'},
+  {q:"La novela tiene menos extensión que el cuento y personajes menos desarrollados.",a:false,exp:"Falso. Es al contrario: la novela tiene mayor extensión que el cuento y ofrece personajes con psicología más compleja.",area:'subgeneros'},
+  {q:"El mito se sitúa en los tiempos originarios de la humanidad y está protagonizado por dioses y héroes.",a:true,exp:"Correcto. El mito narra intervenciones divinas para explicar enigmas de la humanidad y se sitúa en sus tiempos originarios.",area:'subgeneros'},
+  {q:"La leyenda solo puede situarse en la Edad Antigua.",a:false,exp:"Falso. La leyenda puede situarse en cualquier época.",area:'subgeneros'},
+  {q:"El espacio narrativo es el momento en el que sucede la acción.",a:false,exp:"Falso. Eso describe el tiempo. El espacio es el lugar en el que ocurren los hechos.",area:'elementos'},
+  {q:"El microrrelato es un relato de brevísima extensión en el que los elementos narrativos se reducen al mínimo.",a:true,exp:"Correcto. El microrrelato o microcuento reduce todos los elementos de la narración a su mínima expresión.",area:'subgeneros'},
+  {q:"El cuento literario busca sorprender al lector con sucesos extraños o finales inesperados.",a:true,exp:"Correcto. El cuento literario es de autor conocido, de transmisión escrita, y busca sorprender con sucesos extraños o desenlaces inesperados.",area:'subgeneros'},
+  {q:"La epopeya está protagonizada exclusivamente por animales.",a:false,exp:"Falso. La epopeya está protagonizada por héroes y, a veces, seres sobrenaturales. Los animales son protagonistas de la fábula.",area:'subgeneros'},
+  {q:"El mito, la leyenda y la epopeya se conocieron originalmente por transmisión oral.",a:true,exp:"Correcto. Los tres subgéneros se conocieron originalmente por transmisión oral; después, por transmisión escrita y audiovisual.",area:'subgeneros'},
+  {q:"Los personajes son los hechos que suceden en la historia narrativa.",a:false,exp:"Falso. Los personajes son los seres que protagonizan los hechos. Los hechos que suceden forman la acción.",area:'elementos'},
+  {q:"El espacio narrativo puede ser real o imaginario.",a:true,exp:"Correcto. El espacio puede ser real o imaginario, exterior o interior, y contribuye a crear la atmósfera del relato.",area:'elementos'},
+  {q:"La epopeya puede situarse en la actualidad, representada por los superhéroes.",a:true,exp:"Correcto. La epopeya se sitúa en la Edad Antigua y Media (héroes tradicionales) o en la actualidad (superhéroes).",area:'subgeneros'},
+];
+
+// ── SHOP DATA ──
+const STREAK_ITEMS=[{id:'shield',emoji:'🛡️',name:'Escudo',desc:'Protege tu racha una vez si fallas.',price:80,type:'streak'}];
+const POWER_ITEMS=[
+  {id:'coins_boost',emoji:'🪙',name:'Lluvia de monedas',desc:'Duplica las monedas durante 1 minuto.',price:150,type:'coins_boost',duration:60},
+  {id:'xp_boost',emoji:'⚡',name:'Impulso XP',desc:'Duplica la XP ganada durante 1 minuto.',price:250,type:'xp_boost',duration:60},
+  {id:'level_jump',emoji:'🚀',name:'Salto de nivel',desc:'¡Sube un nivel de golpe!',price:2000,type:'level_jump'},
+];
+const EMOJI_ITEMS=[
+  {id:'e_book',emoji:'📖',name:'Libro',desc:'Avatar por defecto.',price:0},
+  {id:'e_quill',emoji:'🪶',name:'Pluma',desc:'Para escritores con estilo.',price:250},
+  {id:'e_star',emoji:'🌟',name:'Estrella',desc:'Brilla en la narrativa.',price:400},
+  {id:'e_scroll',emoji:'📜',name:'Pergamino',desc:'Para los clásicos del cuento.',price:600},
+  {id:'e_crown',emoji:'👑',name:'Corona',desc:'Desbloquea al dominar todas las maestrías.',price:0},
+  {id:'e_dragon',emoji:'🐉',name:'Dragón',desc:'Desbloquea al alcanzar nivel 15.',price:0},
+];
+
+// ── LEVELS / MASTERIES / ACHIEVEMENTS ──
+const LEVEL_TITLES=[
+  {level:1,title:'Novato'},{level:2,title:'Lector'},{level:3,title:'Narrador'},
+  {level:4,title:'Cuentista'},{level:5,title:'Fabulista'},{level:7,title:'Novelista Jr.'},
+  {level:10,title:'Literato'},{level:15,title:'Maestro Narrador'},{level:20,title:'Genio Literario'},
+];
+const MASTERY_AREAS=[
+  {id:'elementos',emoji:'🔍',name:'Elementos narrativos',desc:'Dominas los 5 elementos de la narración.',req:6,title:'Analista Narrativo'},
+  {id:'subgeneros',emoji:'📚',name:'Subgéneros narrativos',desc:'Conoces todos los subgéneros del género narrativo.',req:10,title:'Experto en Subgéneros'},
+];
+const ACHIEVEMENTS=[
+  {id:'first',emoji:'✨',name:'¡Primera respuesta!',desc:'Acierta tu primera pregunta.',check:s=>s.totalCorrect>=1,title:'Debutante'},
+  {id:'streak5',emoji:'🔥',name:'Racha de fuego',desc:'Consigue una racha de 5 seguidas.',check:s=>s.bestStreak>=5,title:'Tenaz'},
+  {id:'streak10',emoji:'⚡',name:'Imparable',desc:'Consigue una racha de 10 seguidas.',check:s=>s.bestStreak>=10,title:'Imparable'},
+  {id:'coins500',emoji:'💰',name:'Ahorrador',desc:'Acumula 500 monedas en total.',check:s=>s.totalCoins>=500,title:'Economista'},
+  {id:'coins2000',emoji:'💎',name:'Rico en saber',desc:'Acumula 2000 monedas en total.',check:s=>s.totalCoins>=2000,title:'Capitalista del Saber'},
+  {id:'correct50',emoji:'🎯',name:'Precisión',desc:'Acierta 50 preguntas en total.',check:s=>s.totalCorrect>=50,title:'Certero'},
+  {id:'correct100',emoji:'🏆',name:'Centenario',desc:'Acierta 100 preguntas en total.',check:s=>s.totalCorrect>=100,title:'Centurión'},
+  {id:'level5',emoji:'⭐',name:'Nivel 5',desc:'Alcanza el nivel 5.',check:s=>s.level>=5,title:'Prometedor'},
+  {id:'level10',emoji:'🌟',name:'Nivel 10',desc:'Alcanza el nivel 10.',check:s=>s.level>=10,title:'Brillante'},
+  {id:'all_mastery',emoji:'👑',name:'Maestro completo',desc:'Desbloquea todas las maestrías.',check:s=>MASTERY_AREAS.every(m=>s.masteryCorrect[m.id]>=m.req),title:'Maestro Literario'},
+  {id:'tests5',emoji:'📚',name:'Estudioso',desc:'Completa 5 rondas de juego.',check:s=>s.testsCompleted>=5,title:'Aplicado'},
+  {id:'perfect',emoji:'💯',name:'Perfecto',desc:'Completa una ronda sin ningún error.',check:s=>s.hasPerfect,title:'Perfeccionista'},
+  {id:'card_master',emoji:'🃏',name:'Memorión',desc:'Marca 10 flashcards como "Lo sabía".',check:s=>s.cardsKnown>=10,title:'Memorizador'},
+];
+
+// ── THEORY MODAL DATA ──
+const THEORY_DATA=[
+  {title:"Elementos de la narración",color:"var(--acc)",html:`
+<div class="sec-t"><div class="sec-title-t">Los cinco elementos</div><ul class="clean-t">
+  <li><strong>Acción:</strong> hechos que suceden en la historia.</li>
+  <li><strong>Espacio:</strong> lugar en el que ocurren los hechos.</li>
+  <li><strong>Tiempo:</strong> momento en el que sucede la acción.</li>
+  <li><strong>Narrador:</strong> voz que cuenta la historia.</li>
+  <li><strong>Personajes:</strong> seres que protagonizan los hechos.</li>
+</ul></div>
+<div class="sec-t"><div class="sec-title-t">Conceptos clave</div>
+<span class="kc-t">Acción</span><span class="kc-t">Espacio</span><span class="kc-t">Tiempo</span><span class="kc-t">Narrador</span><span class="kc-t">Personajes</span><span class="kc-t">Trama</span><span class="kc-t">Protagonista</span><span class="kc-t">Antagonista</span></div>
+<div class="summary-t"><div class="summary-label-t">Resumen</div><p>Todo texto narrativo se construye sobre cinco elementos: la acción (qué ocurre), el espacio (dónde), el tiempo (cuándo), el narrador (quién lo cuenta) y los personajes (quiénes lo protagonizan).</p></div>`},
+  {title:"El género narrativo y sus subgéneros",color:"var(--acc3)",html:`
+<div class="sec-t"><div class="sec-title-t">Definición</div>
+<div class="def-t">El <strong>género narrativo</strong> está constituido por aquellas obras literarias que relatan hechos imaginarios. Según su intención o extensión, se conocen varios subgéneros.</div></div>
+<div class="sec-t"><div class="sec-title-t">Subgéneros narrativos</div><ul class="clean-t">
+  <li><strong>Mito:</strong> dioses y héroes; intervenciones divinas que explican enigmas de la humanidad; tiempos originarios; transmisión oral y después escrita.</li>
+  <li><strong>Leyenda:</strong> personas comunes o héroes; sucesos misteriosos que parten de algo real; cualquier época; transmisión oral y después escrita.</li>
+  <li><strong>Epopeya:</strong> héroes y seres fantásticos; grandes hazañas; Edad Antigua y Media o actualidad (superhéroes); transmisión oral y después escrita.</li>
+  <li><strong>Cuento popular:</strong> anónimo; transmitido oralmente antes de ponerse por escrito.</li>
+  <li><strong>Cuento literario:</strong> autor conocido; escrito; busca sorprender con finales inesperados.</li>
+  <li><strong>Microrrelato:</strong> brevísima extensión; elementos narrativos reducidos al mínimo.</li>
+  <li><strong>Fábula:</strong> normalmente en verso; animales protagonistas; transmite una enseñanza.</li>
+  <li><strong>Novela:</strong> mayor extensión; espacio y tiempo detallados; personajes de psicología compleja.</li>
+</ul></div>
+<div class="sec-t"><div class="sec-title-t">Conceptos clave</div>
+<span class="kc-t">Mito</span><span class="kc-t">Leyenda</span><span class="kc-t">Epopeya</span><span class="kc-t">Cuento popular</span><span class="kc-t">Cuento literario</span><span class="kc-t">Microrrelato</span><span class="kc-t">Fábula</span><span class="kc-t">Novela</span><span class="kc-t">Transmisión oral</span></div>
+<div class="summary-t"><div class="summary-label-t">Resumen</div><p>El género narrativo engloba desde los relatos de origen oral (mito, leyenda, epopeya) hasta formas escritas como el cuento popular, el cuento literario, el microrrelato, la fábula y la novela.</p></div>`},
+];
+
+// ══════════════════════════════════════════════════════
+// ESTADO
+// ══════════════════════════════════════════════════════
+function defState(){return{
+  playerName:'',coins:0,streak:0,bestStreak:0,
+  totalAnswered:0,totalCorrect:0,totalCoins:0,
+  level:1,xp:0,inventory:[],
+  ownedEmojis:['e_book'],activeEmoji:'e_book',
+  unlockedTitles:['Novato'],activeTitle:'Novato',
+  masteryCorrect:{elementos:0,subgeneros:0},
+  unlockedMasteries:[],unlockedAchievements:[],
+  testsCompleted:0,hasPerfect:false,cardsKnown:0,
+  xpBoostEnd:0,coinsBoostEnd:0,
+};}
+function loadState(){try{const s=localStorage.getItem('narrativo_v2');return s?{...defState(),...JSON.parse(s)}:defState();}catch(e){return defState();}}
+function saveState(){localStorage.setItem('narrativo_v2',JSON.stringify(S));}
+let S=loadState();
+
+function confirmName(){
+  const v=document.getElementById('nameInp').value.trim();
+  if(!v){showToast('❌ Escribe tu nombre');return;}
+  S.playerName=v;saveState();
+  document.getElementById('nameScreen').style.display='none';
+  document.getElementById('mainWrap').style.display='block';
+  updateHeader();checkBoostTimers();
+}
+window.addEventListener('load',()=>{
+  if(S.playerName){document.getElementById('nameScreen').style.display='none';document.getElementById('mainWrap').style.display='block';updateHeader();checkBoostTimers();}
+});
+
+// ══════════════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════════════
+function switchTab(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  const p=document.getElementById('panel-'+name);if(p)p.classList.add('active');
+  const t=document.getElementById('tab-'+name);if(t)t.classList.add('active');
+  if(name==='tienda')renderShop();
+  if(name==='stats')renderStats();
+  if(name==='perfil')renderProfile();
+}
+
+// ══════════════════════════════════════════════════════
+// HEADER
+// ══════════════════════════════════════════════════════
+function updateHeader(){
+  const e=EMOJI_ITEMS.find(x=>x.id===S.activeEmoji)||EMOJI_ITEMS[0];
+  document.getElementById('hAv').textContent=e.emoji;
+  document.getElementById('hCoins').textContent=S.coins;
+  document.getElementById('hStreak').textContent=S.streak;
+  document.getElementById('hLevel').textContent=S.level;
+  ['chipCoins','chipStreak','chipLevel'].forEach(id=>{const el=document.getElementById(id);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');});
+}
+
+// ══════════════════════════════════════════════════════
+// BOOST TIMERS
+// ══════════════════════════════════════════════════════
+let boostInt=null;
+function checkBoostTimers(){
+  if(boostInt)clearInterval(boostInt);
+  boostInt=setInterval(()=>{
+    const now=Date.now();
+    const xl=Math.max(0,Math.ceil((S.xpBoostEnd-now)/1000));
+    const cl=Math.max(0,Math.ceil((S.coinsBoostEnd-now)/1000));
+    const xi=document.getElementById('xpInd'),ci=document.getElementById('coinsInd');
+    xl>0?(xi.classList.add('show'),document.getElementById('xpTimer').textContent=xl+'s'):xi.classList.remove('show');
+    cl>0?(ci.classList.add('show'),document.getElementById('coinsTimer').textContent=cl+'s'):ci.classList.remove('show');
+  },500);
+}
+const isXPBoost=()=>Date.now()<S.xpBoostEnd;
+const isCoinsBoost=()=>Date.now()<S.coinsBoostEnd;
+
+// ══════════════════════════════════════════════════════
+// FLASHCARDS
+// ══════════════════════════════════════════════════════
+const TOPICS=[...new Set(FLASHCARDS.map(c=>c.topic))];
+let activeTopics=new Set(TOPICS),filteredCards=[...FLASHCARDS],cardIdx=0,cardStates={},isFlipped=false;
+
+function buildTopicFilter(){
+  document.getElementById('topicFilter').innerHTML=TOPICS.map(t=>`<button class="topic-pill active" data-topic="${t}" onclick="toggleTopic(this,'${t}')">${t}</button>`).join('');
+}
+function toggleTopic(btn,topic){
+  if(activeTopics.has(topic)){if(activeTopics.size===1)return;activeTopics.delete(topic);btn.classList.remove('active');}
+  else{activeTopics.add(topic);btn.classList.add('active');}
+  filteredCards=FLASHCARDS.filter(c=>activeTopics.has(c.topic));
+  cardIdx=0;cardStates={};showCard();buildDots();
+}
+function buildDots(){
+  document.getElementById('progDots').innerHTML=filteredCards.map((_,i)=>{
+    const st=cardStates[i];
+    const cls=i===cardIdx?'dot current':st===true?'dot known':st===false?'dot unknown':'dot';
+    return`<div class="${cls}" onclick="jumpCard(${i})"></div>`;
+  }).join('');
+}
+function jumpCard(i){cardIdx=i;showCard();}
+function showCard(){
+  const card=filteredCards[cardIdx];
+  isFlipped=false;
+  document.getElementById('fc').classList.remove('flipped');
+  document.getElementById('selfCheck').style.display='none';
+  document.getElementById('fcFront').innerHTML=`<div class="fc-tag"><div class="fc-tag-dot"></div>${card.topic}</div><div class="fc-q">${card.q}</div><div class="fc-hint">👆 Toca para ver la respuesta</div>`;
+  document.getElementById('fcBack').innerHTML=`<div class="fc-ans-label"><div class="fc-ans-dot"></div>Respuesta</div><div class="fc-ans">${card.a}</div>`;
+  document.getElementById('thCounter').textContent=`${cardIdx+1} / ${filteredCards.length}`;
+  setTimeout(()=>{
+    const f=document.getElementById('fcFront'),b=document.getElementById('fcBack');
+    const h=Math.max(f.scrollHeight,b.scrollHeight,210);
+    const fc=document.getElementById('fc');fc.style.minHeight=h+'px';
+    document.querySelector('.fc-scene').style.minHeight=(h+4)+'px';
+  },40);
+  buildDots();
+}
+function flipCard(){
+  isFlipped=!isFlipped;
+  document.getElementById('fc').classList.toggle('flipped',isFlipped);
+  document.getElementById('selfCheck').style.display=isFlipped?'block':'none';
+}
+function markCard(known){
+  cardStates[cardIdx]=known;
+  if(known){S.cardsKnown=(S.cardsKnown||0)+1;saveState();checkAchievements();}
+  buildDots();nextCard();
+}
+function nextCard(){cardIdx=(cardIdx+1)%filteredCards.length;showCard();}
+function prevCard(){cardIdx=(cardIdx-1+filteredCards.length)%filteredCards.length;showCard();}
+
+// ══════════════════════════════════════════════════════
+// MODO DE JUEGO
+// ══════════════════════════════════════════════════════
+let curMode='',questions=[],qIdx=0,score=0,answered=false,matchSt={},comodinUsed=false,lives=3;
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+
+function startMode(mode){
+  curMode=mode;qIdx=0;score=0;answered=false;lives=3;
+  document.getElementById('menuPanel').style.display='none';
+  document.getElementById('resultPanel').classList.remove('show');
+  document.getElementById('gamePanel').style.display='block';
+  const labels={test:'Test',fill:'Completa la frase',match:'Empareja',true:'Verdadero o Falso'};
+  document.getElementById('progLbl').textContent='';
+  if(mode==='test') questions=shuffle([...TEST_QS]).slice(0,10);
+  else if(mode==='fill') questions=shuffle([...FILL_QS]);
+  else if(mode==='match') questions=shuffle([...MATCH_SETS]);
+  else if(mode==='true') questions=shuffle([...TF_QS]);
+  renderQ();
+}
+function goMenu(){document.getElementById('gamePanel').style.display='none';document.getElementById('resultPanel').classList.remove('show');document.getElementById('menuPanel').style.display='block';}
+function restartMode(){startMode(curMode);}
+
+// Comodín
+function getShieldCount(){return S.inventory.filter(i=>i==='shield').length;}
+function updateComodinBar(){
+  const n=getShieldCount(),bar=document.getElementById('comodinBar');
+  if(n>0){bar.classList.add('show');document.getElementById('comodinCount').textContent=n;bar.onclick=useComodin;}
+  else bar.classList.remove('show');
+}
+function useComodin(){
+  if(comodinUsed||answered)return;
+  const idx=S.inventory.indexOf('shield');if(idx===-1)return;
+  S.inventory.splice(idx,1);saveState();comodinUsed=true;updateComodinBar();
+  showToast('🛡️ ¡Comodín activado! Tu racha está protegida.');
+}
+
+function updateScoreBar(){
+  document.getElementById('scoreDisp').textContent=score;
+  document.getElementById('livesDisp').textContent='❤️'.repeat(Math.max(lives,0))+'🖤'.repeat(Math.max(3-lives,0));
+  document.getElementById('progFill').style.width=(qIdx/questions.length*100)+'%';
+  document.getElementById('progLbl').textContent=`Pregunta ${Math.min(qIdx+1,questions.length)} / ${questions.length}`;
+}
+
+function renderQ(){
+  answered=false;comodinUsed=false;
+  updateScoreBar();updateComodinBar();
+  document.getElementById('btnNext').classList.remove('show');
+  const area=document.getElementById('qArea');
+  if(curMode==='test') renderTest(area);
+  else if(curMode==='fill') renderFill(area);
+  else if(curMode==='match') renderMatch(area);
+  else if(curMode==='true') renderTrue(area);
+}
+
+// ── TEST ──
+function renderTest(area){
+  const q=questions[qIdx];
+  const letters=['A','B','C','D'];
+  const order=shuffle([0,1,2,3]);
+  const correctNew=order.indexOf(q.a);
+  area.innerHTML=`
+    <div class="q-card">
+      <div class="q-badge"><div class="q-badge-dot"></div>Pregunta ${qIdx+1}</div>
+      <div class="q-text">${q.q}</div>
+    </div>
+    <div class="opts">
+      ${order.map((oIdx,i)=>`<button class="opt" onclick="answerTest(${i},${correctNew})" id="opt${i}"><span class="opt-l">${letters[i]}</span>${q.opts[oIdx]}</button>`).join('')}
+    </div>
+    <div class="fb" id="fb"></div>`;
+}
+function answerTest(chosen,correct){
+  if(answered)return;answered=true;
+  const q=questions[qIdx];
+  document.querySelectorAll('.opt').forEach(o=>o.disabled=true);
+  const fb=document.getElementById('fb');
+  if(chosen===correct){document.getElementById('opt'+chosen).classList.add('correct');fb.className='fb show ok';fb.innerHTML=`<strong>✅ ¡Correcto!</strong>${q.exp}`;onCorrect(q.area);}
+  else{document.getElementById('opt'+chosen).classList.add('wrong');document.getElementById('opt'+correct).classList.add('correct');fb.className='fb show ko';fb.innerHTML=`<strong>❌ Incorrecto.</strong>${q.exp}`;onWrong();}
+  document.getElementById('btnNext').classList.add('show');
+}
+
+// ── FILL ──
+function renderFill(area){
+  const q=questions[qIdx];
+  area.innerHTML=`
+    <div class="q-card">
+      <div class="q-badge"><div class="q-badge-dot"></div>Completa la frase</div>
+      <div class="q-text">${q.q}</div>
+    </div>
+    <div style="margin-top:1rem"><input class="fill-inp" id="fillInp" placeholder="Escribe tu respuesta..." autocomplete="off" onkeydown="if(event.key==='Enter')checkFill()"></div>
+    <div class="fb" id="fb"></div>
+    <button class="btn-check" id="checkBtn" onclick="checkFill()">Comprobar</button>`;
+  setTimeout(()=>{const i=document.getElementById('fillInp');if(i)i.focus();},100);
+}
+function checkFill(){
+  if(answered)return;
+  const q=questions[qIdx];
+  const val=document.getElementById('fillInp').value.trim().toLowerCase();
+  const correct=[q.a.toLowerCase(),...(q.alt||[]).map(x=>x.toLowerCase())];
+  answered=true;
+  document.getElementById('fillInp').disabled=true;
+  document.getElementById('checkBtn').style.display='none';
+  const fb=document.getElementById('fb');
+  if(correct.includes(val)){document.getElementById('fillInp').classList.add('correct');fb.className='fb show ok';fb.innerHTML=`<strong>✅ ¡Correcto!</strong>`;onCorrect(q.area);}
+  else{document.getElementById('fillInp').classList.add('wrong');fb.className='fb show ko';fb.innerHTML=`<strong>❌ Respuesta correcta: <em>${q.a}</em></strong>`;onWrong();}
+  document.getElementById('btnNext').classList.add('show');
+}
+
+// ── MATCH ──
+function renderMatch(area){
+  const set=questions[qIdx];
+  const pairs=shuffle([...set.pairs]);
+  const terms=pairs.map(p=>p.term);
+  const defs=shuffle(pairs.map(p=>p.def));
+  matchSt={pairs,terms,defs,selected:null,side:null,matched:new Set(),errors:0,area:set.area};
+  area.innerHTML=`
+    <div class="q-card">
+      <div class="q-badge"><div class="q-badge-dot"></div>Empareja — ${set.title}</div>
+      <div class="q-text">Selecciona un término y luego su definición</div>
+    </div>
+    <div class="match-grid">
+      <div class="match-col">${terms.map((t,i)=>`<div class="mi" id="term${i}" onclick="selMatch('term',${i})">${t}</div>`).join('')}</div>
+      <div class="match-col">${defs.map((d,i)=>`<div class="mi" id="def${i}" onclick="selMatch('def',${i})">${d}</div>`).join('')}</div>
+    </div>
+    <div class="fb" id="fb"></div>`;
+}
+function selMatch(side,idx){
+  const ms=matchSt;const el=document.getElementById(`${side}${idx}`);
+  if(el.classList.contains('matched'))return;
+  if(ms.side===null){ms.selected=idx;ms.side=side;document.querySelectorAll('.mi').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');}
+  else{
+    if(ms.side===side){document.querySelectorAll('.mi').forEach(e=>e.classList.remove('selected'));ms.selected=idx;ms.side=side;el.classList.add('selected');return;}
+    const ti=side==='def'?ms.selected:idx,di=side==='def'?idx:ms.selected;
+    const ok=ms.pairs.find(p=>p.term===ms.terms[ti])?.def===ms.defs[di];
+    if(ok){
+      document.getElementById(`term${ti}`).classList.add('matched');document.getElementById(`def${di}`).classList.add('matched');ms.matched.add(ms.terms[ti]);
+      if(ms.matched.size===ms.pairs.length){
+        const fb=document.getElementById('fb');fb.className='fb show ok';fb.innerHTML=`<strong>✅ ¡Todos emparejados!</strong> ${ms.errors===0?'Sin errores. ¡Perfecto!':ms.errors+' error(es).'}`;
+        score++;const base=ms.errors===0?15:8;const pts=isCoinsBoost()?base*2:base;
+        S.coins+=pts;S.totalCoins+=pts;gainXP(ms.errors===0?20:10,ms.area);saveState();updateHeader();floatPts('+'+pts+' 🪙');
+        document.getElementById('btnNext').classList.add('show');
+      }
+    } else {
+      ms.errors++;
+      if(!comodinUsed){S.streak=0;saveState();updateHeader();}
+      const te=document.getElementById(`term${ti}`),de=document.getElementById(`def${di}`);
+      te.classList.add('err');de.classList.add('err');setTimeout(()=>{te.classList.remove('err','selected');de.classList.remove('err','selected');},480);
+    }
+    ms.selected=null;ms.side=null;document.querySelectorAll('.mi:not(.matched)').forEach(e=>e.classList.remove('selected'));
+  }
+}
+
+// ── TRUE/FALSE ──
+function renderTrue(area){
+  const q=questions[qIdx];
+  area.innerHTML=`
+    <div class="q-card">
+      <div class="q-badge"><div class="q-badge-dot"></div>Verdadero o Falso</div>
+      <div class="q-text">${q.q}</div>
+    </div>
+    <div class="opts">
+      <button class="opt" onclick="answerTrue(true)" id="optT"><span class="opt-l">V</span>Verdadero</button>
+      <button class="opt" onclick="answerTrue(false)" id="optF"><span class="opt-l">F</span>Falso</button>
+    </div>
+    <div class="fb" id="fb"></div>`;
+}
+function answerTrue(val){
+  if(answered)return;answered=true;
+  const q=questions[qIdx];
+  document.querySelectorAll('.opt').forEach(o=>o.disabled=true);
+  const fb=document.getElementById('fb');const ce=q.a?'optT':'optF';const ch=val?'optT':'optF';
+  if(val===q.a){document.getElementById(ch).classList.add('correct');fb.className='fb show ok';fb.innerHTML=`<strong>✅ ¡Correcto!</strong> ${q.exp}`;onCorrect(q.area);}
+  else{document.getElementById(ch).classList.add('wrong');document.getElementById(ce).classList.add('correct');fb.className='fb show ko';fb.innerHTML=`<strong>❌ Incorrecto.</strong> ${q.exp}`;onWrong();}
+  document.getElementById('btnNext').classList.add('show');
+}
+
+// ══════════════════════════════════════════════════════
+// PUNTUACIÓN
+// ══════════════════════════════════════════════════════
+function onCorrect(area){
+  score++;S.totalAnswered++;S.totalCorrect++;S.streak++;
+  if(S.streak>S.bestStreak)S.bestStreak=S.streak;
+  const base=S.streak>=10?60:S.streak>=5?40:S.streak>=3?30:20;
+  const pts=isCoinsBoost()?base*2:base;
+  S.coins+=pts;S.totalCoins+=pts;gainXP(10+(S.streak>5?5:0),area);
+  if(area&&S.masteryCorrect.hasOwnProperty(area)){S.masteryCorrect[area]++;checkMasteries();}
+  saveState();updateHeader();floatPts('+'+pts+' 🪙');
+  const e=EMOJI_ITEMS.find(x=>x.id===S.activeEmoji)||EMOJI_ITEMS[0];showToast(e.emoji+' ¡Correcto!');
+  checkAchievements();updateScoreBar();
+}
+function onWrong(){
+  S.totalAnswered++;
+  if(comodinUsed)showToast('🛡️ ¡Comodín! Racha conservada.');
+  else{S.streak=0;lives--;}
+  saveState();updateHeader();updateScoreBar();
+}
+function gainXP(amt,area){
+  const actual=isXPBoost()?amt*2:amt;S.xp+=actual;
+  const needed=S.level*100;
+  if(S.xp>=needed){S.xp-=needed;S.level++;const nt=getTitleForLevel(S.level);if(nt&&!S.unlockedTitles.includes(nt))S.unlockedTitles.push(nt);showLvlModal(S.level,nt);confetti();checkAchievements();}
+}
+function getTitleForLevel(lv){let b=null;LEVEL_TITLES.forEach(lt=>{if(lt.level<=lv)b=lt.title;});return b;}
+function checkMasteries(){
+  MASTERY_AREAS.forEach(m=>{if(!S.unlockedMasteries.includes(m.id)&&S.masteryCorrect[m.id]>=m.req){S.unlockedMasteries.push(m.id);if(!S.unlockedTitles.includes(m.title))S.unlockedTitles.push(m.title);showToast(`${m.emoji} ¡Maestría: ${m.name}! Título: "${m.title}"`);confetti();saveState();}});
+}
+function checkAchievements(){
+  ACHIEVEMENTS.forEach(a=>{if(!S.unlockedAchievements.includes(a.id)&&a.check(S)){S.unlockedAchievements.push(a.id);if(a.title&&!S.unlockedTitles.includes(a.title))S.unlockedTitles.push(a.title);showToast(`🎖️ Logro: "${a.name}"${a.title?' · "'+a.title+'"':''}`);saveState();}});
+}
+function nextQ(){
+  qIdx++;
+  if(lives<=0||qIdx>=questions.length)showResult();
+  else renderQ();
+}
+function showResult(){
+  document.getElementById('gamePanel').style.display='none';
+  const rp=document.getElementById('resultPanel');rp.classList.add('show');
+  const total=questions.length;const pct=Math.round((score/total)*100);
+  if(score===total&&!S.hasPerfect){S.hasPerfect=true;saveState();checkAchievements();}
+  document.getElementById('resEmoji').textContent=pct>=90?'🏆':pct>=70?'🎉':pct>=50?'😊':'📚';
+  document.getElementById('resStars').textContent=pct>=90?'⭐⭐⭐':pct>=60?'⭐⭐':'⭐';
+  document.getElementById('resPct').textContent=pct+'%';
+  document.getElementById('resTitle').textContent=pct>=90?'¡Excelente!':pct>=70?'¡Muy bien!':pct>=50?'Bien, sigue así.':'Repasa la teoría.';
+  document.getElementById('resMsg').textContent=`Has acertado ${score} de ${total}. ${lives<=0?'Te quedaste sin vidas. ':''} ${pct>=90?'¡Dominas el género narrativo!':pct>=70?'Repasa los errores y vuelve.':'Te recomendamos repasar la pestaña de Teoría.'}`;
+  S.testsCompleted=(S.testsCompleted||0)+1;saveState();checkAchievements();if(pct>=80)confetti();
+}
+
+// ══════════════════════════════════════════════════════
+// TIENDA
+// ══════════════════════════════════════════════════════
+function renderShop(){renderStreakShop();renderPowerShop();renderEmojiShop();}
+function renderStreakShop(){
+  const g=document.getElementById('shopStreak');g.innerHTML='';
+  STREAK_ITEMS.forEach(item=>{
+    const qty=S.inventory.filter(i=>i===item.id).length;
+    const d=document.createElement('div');d.className='shop-item';
+    d.innerHTML=`<span class="shop-emoji">${item.emoji}</span><div class="shop-name">${item.name}${qty>0?` <span style="color:var(--ok);font-size:.78rem">(×${qty})</span>`:''}</div><div class="shop-desc">${item.desc}</div><div class="shop-price">🪙 ${item.price}</div>`;
+    d.onclick=()=>{if(S.coins<item.price){showToast('❌ No tienes suficientes monedas');return;}S.coins-=item.price;S.inventory.push(item.id);saveState();updateHeader();showToast(`${item.emoji} ¡Compraste ${item.name}!`);renderStreakShop();};
+    g.appendChild(d);
+  });
+}
+function renderPowerShop(){
+  const g=document.getElementById('shopPower');g.innerHTML='';
+  POWER_ITEMS.forEach(item=>{
+    const d=document.createElement('div');d.className='shop-item';
+    let al='';
+    if(item.type==='xp_boost'&&isXPBoost())al='<div style="color:var(--ok);font-size:.76rem;margin-top:.28rem">✅ Activo</div>';
+    if(item.type==='coins_boost'&&isCoinsBoost())al='<div style="color:var(--acc2);font-size:.76rem;margin-top:.28rem">✅ Activo</div>';
+    d.innerHTML=`<span class="shop-emoji">${item.emoji}</span><div class="shop-name">${item.name}</div><div class="shop-desc">${item.desc}</div><div class="shop-price">🪙 ${item.price}</div>${al}`;
+    d.onclick=()=>{
+      if(S.coins<item.price){showToast('❌ No tienes suficientes monedas');return;}S.coins-=item.price;
+      if(item.type==='xp_boost'){S.xpBoostEnd=Date.now()+item.duration*1000;showToast(`${item.emoji} ¡XP ×2 durante ${item.duration}s!`);checkBoostTimers();}
+      else if(item.type==='coins_boost'){S.coinsBoostEnd=Date.now()+item.duration*1000;showToast(`${item.emoji} ¡Monedas ×2 durante ${item.duration}s!`);checkBoostTimers();}
+      else if(item.type==='level_jump'){S.level++;const nt=getTitleForLevel(S.level);if(nt&&!S.unlockedTitles.includes(nt))S.unlockedTitles.push(nt);showLvlModal(S.level,nt);confetti();showToast(`🚀 ¡Nivel ${S.level}!`);checkAchievements();}
+      saveState();updateHeader();renderPowerShop();
+    };g.appendChild(d);
+  });
+}
+function renderEmojiShop(){
+  const g=document.getElementById('shopEmoji');g.innerHTML='';
+  EMOJI_ITEMS.forEach(item=>{
+    const unlock=checkEmojiUnlock(item.id);
+    const owned=S.ownedEmojis.includes(item.id)||unlock;
+    if(unlock&&!S.ownedEmojis.includes(item.id))S.ownedEmojis.push(item.id);
+    const canAfford=S.coins>=item.price||item.price===0;
+    const d=document.createElement('div');d.className='shop-item'+(owned?' owned':'')+((!owned&&!canAfford)?' locked':'');
+    let ph=owned?'<div class="shop-price owned-lbl">✅ Desbloqueado</div>':'<div class="shop-price">🪙 '+item.price+'</div>';
+    if(item.id==='e_crown'&&!owned)ph='<div class="shop-price" style="font-size:.72rem">🌟 Domina todas las maestrías</div>';
+    if(item.id==='e_dragon'&&!owned)ph='<div class="shop-price" style="font-size:.72rem">⭐ Alcanza nivel 15</div>';
+    d.innerHTML=`<span class="shop-emoji">${item.emoji}</span><div class="shop-name">${item.name}</div><div class="shop-desc">${item.desc}</div>${ph}`;
+    if(!owned){d.onclick=()=>{if(!canAfford&&!unlock){showToast('❌ No tienes suficientes monedas');return;}if(item.price>0)S.coins-=item.price;S.ownedEmojis.push(item.id);S.activeEmoji=item.id;saveState();updateHeader();showToast(`${item.emoji} ¡Avatar desbloqueado!`);renderEmojiShop();renderProfile();};}
+    else{d.onclick=()=>{S.activeEmoji=item.id;saveState();updateHeader();renderEmojiShop();showToast(`${item.emoji} Avatar activado.`);};}
+    g.appendChild(d);
+  });
+}
+function checkEmojiUnlock(id){
+  if(id==='e_crown')return S.unlockedMasteries.length>=MASTERY_AREAS.length;
+  if(id==='e_dragon')return S.level>=15;
+  return false;
+}
+
+// ══════════════════════════════════════════════════════
+// PERFIL
+// ══════════════════════════════════════════════════════
+function renderProfile(){
+  const e=EMOJI_ITEMS.find(x=>x.id===S.activeEmoji)||EMOJI_ITEMS[0];
+  document.getElementById('profAv').textContent=e.emoji;
+  document.getElementById('profName').textContent=S.playerName||'Aventurero';
+  document.getElementById('profTitle').textContent=S.activeTitle||'Novato';
+  const mn=S.unlockedMasteries.map(id=>{const m=MASTERY_AREAS.find(x=>x.id===id);return m?m.emoji+' '+m.name:'';}).filter(Boolean);
+  document.getElementById('profMastery').textContent=mn.length>0?'Maestrías: '+mn.join(' · '):'Sin maestrías aún';
+  const tg=document.getElementById('titlesGrid');tg.innerHTML='';
+  S.unlockedTitles.forEach(t=>{const p=document.createElement('div');p.className='title-pill'+(S.activeTitle===t?' active':'');p.textContent=t;p.onclick=()=>{S.activeTitle=t;saveState();renderProfile();showToast('🏷️ "'+t+'" equipado');};tg.appendChild(p);});
+  const mg=document.getElementById('mastGrid');mg.innerHTML='';
+  MASTERY_AREAS.forEach(m=>{
+    const u=S.unlockedMasteries.includes(m.id),c=S.masteryCorrect[m.id]||0;
+    const d=document.createElement('div');d.className='mastery-card'+(u?' unlocked':'');
+    d.innerHTML=`<span class="mastery-emoji-big">${m.emoji}</span><div class="mastery-name">${m.name}</div><div class="mastery-desc">${m.desc}</div><div class="mastery-req">${u?'✅ Desbloqueada':c+' / '+m.req+' aciertos'}</div>`;
+    mg.appendChild(d);
+  });
+  const al=document.getElementById('achList');al.innerHTML='';
+  ACHIEVEMENTS.forEach(a=>{
+    const u=S.unlockedAchievements.includes(a.id);
+    const d=document.createElement('div');d.className='ach-item'+(u?' unlocked':'');
+    d.innerHTML=`<div class="ach-emoji">${a.emoji}</div><div><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div>${a.title?'<div class="ach-tag">🏷️ '+a.title+'</div>':''}</div>`;
+    al.appendChild(d);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════════════════
+function renderStats(){
+  document.getElementById('sLvlLbl').textContent='Nivel '+S.level;
+  document.getElementById('sXP').textContent=S.xp+' / '+(S.level*100)+' XP';
+  document.getElementById('sLvlFill').style.width=(S.xp/(S.level*100)*100)+'%';
+  document.getElementById('stCorrect').textContent=S.totalCorrect;
+  document.getElementById('stAnswered').textContent=S.totalAnswered;
+  document.getElementById('stStreak').textContent=S.bestStreak;
+  document.getElementById('stCoins').textContent=S.totalCoins;
+  document.getElementById('stAcc').textContent=S.totalAnswered>0?Math.round(S.totalCorrect/S.totalAnswered*100)+'%':'0%';
+  document.getElementById('stTests').textContent=S.testsCompleted||0;
+}
+
+// ══════════════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════════════
+function showLvlModal(lv,nt){
+  document.getElementById('modLevel').textContent=lv;
+  const te=document.getElementById('modTitle');
+  if(nt){te.textContent='🏷️ Nuevo título: "'+nt+'"';te.style.display='block';}else te.style.display='none';
+  document.getElementById('lvlModal').classList.add('show');
+}
+function closeLvlModal(){document.getElementById('lvlModal').classList.remove('show');}
+function openTheory(){
+  const body=document.getElementById('thBody');body.innerHTML='';
+  THEORY_DATA.forEach((t,i)=>{
+    const c=document.createElement('div');c.className='th-card';c.style.borderLeftColor=t.color;
+    c.innerHTML=`<h4>${t.title}</h4><p>Toca para ver el contenido completo</p>`;
+    c.onclick=()=>{const d=document.getElementById('tdet'+i);if(d)d.classList.toggle('show');else{const nd=document.createElement('div');nd.className='th-detail show';nd.id='tdet'+i;nd.innerHTML=t.html;c.after(nd);}};
+    body.appendChild(c);
+  });
+  document.getElementById('thModal').classList.add('show');
+}
+function closeTheory(){document.getElementById('thModal').classList.remove('show');}
+
+// ══════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+function floatPts(txt){const s=document.createElement('div');s.className='floatpt';s.textContent=txt;s.style.left=(window.innerWidth/2-30)+'px';s.style.top=(window.innerHeight/2)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),1400);}
+function confetti(){const cols=['#4F8EF7','#F7C948','#5ECFA8','#F76F8E','#9B72F7','#5ECFA8'];for(let i=0;i<72;i++){const c=document.createElement('div');c.className='conf';c.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${cols[~~(Math.random()*cols.length)]};width:${6+Math.random()*7}px;height:${6+Math.random()*7}px;--d:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.8}s`;document.body.appendChild(c);setTimeout(()=>c.remove(),4000);}}
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+buildTopicFilter();showCard();buildDots();
+</script>
+</body>
+</html>
